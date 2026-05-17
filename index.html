@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>HIROKO — AI by KawakiModss</title>
+    <link rel="icon" type="image/jpeg" href="https://files.catbox.moe/defcsh.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Modal Pilihan Voice Mode -->
+<div id="voice-mode-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 1200; align-items: center; justify-content: center;">
+    <div style="background: #ffffff; border-radius: 28px; padding: 28px; width: 90%; max-width: 340px; text-align: center; animation: fadeUp 0.3s ease;">
+        <div style="font-size: 48px; margin-bottom: 16px;">🎙️</div>
+        <h3 style="font-family: 'Inter', sans-serif; font-size: 20px; font-weight: 600; color: #1a1a1a; margin-bottom: 8px;">Mode Suara</h3>
+        <p style="color: #6b6b6b; font-size: 13px; margin-bottom: 24px;">Pilih cara berinteraksi dengan HIROKO</p>
+        <div style="display: flex; gap: 12px; flex-direction: column;">
+            <button onclick="startVoiceAssistance()" style="background: #2d6a4f; border: none; border-radius: 40px; padding: 14px; color: white; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                Ngobrol (Realtime)
+            </button>
+            <button onclick="startVoiceHelp()" style="background: #ffffff; border: 1px solid #e5e5e5; border-radius: 40px; padding: 14px; color: #1a1a1a; font-weight: 600; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                Bantuan (Kirim ke Chat)
+            </button>
+        </div>
+        <button onclick="closeVoiceModeModal()" style="background: none; border: none; color: #9ca3af; margin-top: 20px; cursor: pointer; font-size: 13px;">Batal</button>
+    </div>
+</div>
+
+<!-- Indicator Listening -->
+<div id="voice-listening-indicator" style="display: none; position: fixed; bottom: 120px; left: 50%; transform: translateX(-50%); background: #2d6a4f; color: white; padding: 12px 24px; border-radius: 60px; font-size: 14px; font-weight: 500; z-index: 1300; gap: 12px; align-items: center; box-shadow: 0 4px 20px rgba(0,0,0,0.2);">
+    <div class="listening-dot" style="width: 10px; height: 10px; background: #4ade80; border-radius: 50%; animation: pulseDot 1s infinite;"></div>
+    <span>🎙️ Mendengarkan...</span>
+    <button onclick="stopListening()" style="background: none; border: none; color: white; cursor: pointer; margin-left: 8px;">✕</button>
+</div>
+
+<!-- AUDIO MUSIC -->
+<audio id="bg-music" preload="auto" loop style="display: none;">
+    <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+</audio>
+
+<!-- AUTH MODAL -->
+<div id="auth-overlay">
+    <div class="auth-container">
+        <div class="auth-header">
+            <div class="auth-logo">HIROKO</div>
+            <div class="auth-sub">AI Assistant by KawakiModss</div>
+        </div>
+        <div class="auth-tabs">
+            <div class="auth-tab active" data-tab="login">Login</div>
+            <div class="auth-tab" data-tab="register">Register</div>
+        </div>
+        
+        <!-- LOGIN FORM -->
+        <div id="login-form" class="auth-form">
+            <div class="input-group">
+                <input type="text" id="login-username" placeholder="Username / Email">
+            </div>
+            <div class="input-group">
+                <input type="password" id="login-password" placeholder="Password">
+            </div>
+            <button class="auth-btn" onclick="handleLogin()">Login →</button>
+            <div class="auth-divider">atau</div>
+            <button class="google-btn" onclick="handleGoogleLogin()">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
+                Login dengan Google
+            </button>
+            <div class="auth-switch">Belum punya akun? <span onclick="switchTab('register')">Register</span></div>
+        </div>
+        
+        <!-- REGISTER FORM -->
+        <div id="register-form" class="auth-form" style="display: none;">
+            <div class="input-group"><input type="text" id="reg-name" placeholder="Nama Lengkap"></div>
+            <div class="input-group"><input type="email" id="reg-email" placeholder="Email"></div>
+            <div class="input-group"><input type="text" id="reg-username" placeholder="Username"></div>
+            <div class="input-group"><input type="password" id="reg-password" placeholder="Password"></div>
+            <button class="auth-btn" onclick="handleRegister()">Register →</button>
+            <div class="auth-divider">atau</div>
+            <button class="google-btn" onclick="handleGoogleRegister()">
+                <svg viewBox="0 0 24 24" width="18" height="18">
+                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                </svg>
+                Register dengan Google
+            </button>
+            <div class="auth-switch">Sudah punya akun? <span onclick="switchTab('login')">Login disini</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- WELCOME ONBOARDING -->
+<div id="welcome-onboarding" style="display: none; position: fixed; inset: 0; background: #ffffff; z-index: 10001; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; animation: fadeIn 0.5s ease;">
+    <div style="max-width: 400px; width: 100%;">
+        <div style="margin-bottom: 32px;">
+            <div style="width: 80px; height: 80px; background: #e8f0e8; border-radius: 24px; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+        </div>
+        <div style="font-family: 'Inter', sans-serif; font-size: 28px; font-weight: 600; color: #1a1a1a; margin-bottom: 16px; min-height: 80px;">
+            <span id="typing-text"></span>
+            <span id="typing-cursor" style="display: inline-block; width: 2px; height: 28px; background: #2d6a4f; margin-left: 2px; animation: blink 1s step-end infinite;"></span>
+        </div>
+        <p id="welcome-sub-message" style="color: #6b6b6b; font-size: 14px; line-height: 1.6; margin-bottom: 32px; opacity: 0; transition: opacity 0.5s;">Siap membantu kapan saja 24/7. Ada yang bisa saya bantu hari ini?</p>
+        <button id="onboarding-start-btn" onclick="startOnboardingComplete()" style="background: #2d6a4f; color: white; border: none; border-radius: 40px; padding: 14px 32px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; opacity: 0; transform: translateY(20px); box-shadow: 0 4px 14px rgba(45,106,79,0.3);">Mulai Percakapan</button>
+    </div>
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar">
+    <div class="sidebar-header">
+        <div class="logo">HIROKO</div>
+        <div class="logo-sub">AI ASSISTANT</div>
+    </div>
+    <div id="user-info-sidebar" class="user-badge">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div style="flex:1">
+            <div id="sidebar-username" style="font-size: 13px; font-weight: 600;">Guest</div>
+            <div id="sidebar-role" style="font-size: 10px; color: var(--muted);">Free User</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    <div class="plan-badge free" id="plan-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span id="plan-label">Free Plan</span>
+    </div>
+    <button class="new-chat-btn" onclick="newChat()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        New Chat
+    </button>
+    <div class="history-label">Riwayat</div>
+    <div id="history-list"></div>
+    <div class="sidebar-footer">
+        <button class="settings-toggle" onclick="togglePanel('api-panel')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+            API Key Kustom
+        </button>
+        <div id="api-panel" class="panel">
+            <div class="panel-label">Gemini API Key</div>
+            <input type="password" class="panel-input" id="api-key-input" placeholder="AIza..."/>
+            <button class="panel-btn blue" onclick="saveApiKey()">Simpan Gemini Key</button>
+            <div style="margin-top:10px;">
+                <div class="panel-label">Groq API Key (Mode Faster)</div>
+                <input type="password" class="panel-input" id="groq-key-input" placeholder="gsk_..."/>
+                <button class="panel-btn blue" onclick="saveGroqKey()">Simpan Groq Key</button>
+            </div>
+            <div class="panel-status" id="api-status"></div>
+        </div>
+        <button class="settings-toggle" onclick="openPremiumModal()" style="border-color:var(--gold-border);color:var(--gold);">✦ Aktifkan Premium</button>
+        <button id="settings-sidebar-btn" class="settings-toggle" style="margin-top: 8px; border-color: var(--blue); color: var(--blue);" onclick="openSettings()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+            ⚙️ Pengaturan Akun
+        </button>
+    </div>
+</div>
+
+<div id="overlay" onclick="closeSidebar()"></div>
+<div id="overlay-dark" onclick="closeMediaSelector()"></div>
+
+<!-- Main -->
+<div id="main">
+    <div id="topbar">
+        <button class="menu-btn" onclick="toggleSidebar()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <span class="topbar-title">HIROKO</span>
+        <span style="font-size:9px;color:var(--muted);letter-spacing:1px;margin-left:-8px;margin-top:2px;align-self:flex-end;padding-bottom:2px;">v3.0</span>
+        <div id="mode-indicator" style="margin-left:auto;font-size:11px;color:var(--muted);letter-spacing:1px;">✦ Normal</div>
+    </div>
+    <div id="chat">
+        <div id="welcome">
+            <div class="welcome-icon"><img src="https://g.top4top.io/p_3645mp9uy1.jpg" style="width:100%;height:100%;object-fit:cover;border-radius:20px;"></div>
+            <div class="welcome-title">HIROKO</div>
+            <div class="welcome-sub">AI Assistant by KawakiModss — Normal, Code & Math mode.</div>
+            <div class="suggestions">
+                <button class="suggestion-chip" onclick="sendSuggestion(this)">Bantu gw bikin ide konten</button>
+                <button class="suggestion-chip" onclick="sendSuggestion(this)">Jelasin konsep yang susah</button>
+                <button class="suggestion-chip" onclick="sendSuggestion(this)">Review kode gw</button>
+                <button class="suggestion-chip" onclick="sendSuggestion(this)">Bantu soal matematika</button>
+            </div>
+        </div>
+    </div>
+    <div id="input-area">
+        <div id="chat-counter"></div>
+        <div class="input-wrap" id="input-wrap">
+            <button id="mode-toggle-btn" onclick="openModeSheet()" style="background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:8px;display:flex;align-items:center;gap:6px;color:var(--blue);font-size:11px;font-family:'DM Sans',sans-serif;transition:all 0.2s;flex-shrink:0;border:1px solid var(--glass-border);">
+                <span id="mode-btn-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
+                <span id="mode-btn-label">Normal</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <textarea id="msg-input" placeholder="Ketik pesan..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+            <button id="voice-btn" class="voice-upload-btn" onclick="openVoiceMode()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                </svg>
+            </button>
+            <button class="image-upload-btn" id="imageUploadBtn" onclick="showMediaSelector()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18"/><circle cx="8.5" cy="8.5" r="2.5"/><path d="M21 15l-5-4-3 3-4-4-5 5"/></svg>
+            </button>
+            <button id="send-btn" onclick="sendMessage()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </div>
+        <div class="input-hint" id="input-hint">HIROKO bisa salah · Verifikasi informasi penting</div>
+    </div>
+</div>
+
+<!-- Anime Station -->
+<div id="anime-station">
+    <div id="page-anime" class="page-container">
+        <div class="lux-header-card">
+            <h2 style="font-family: 'Rajdhani'; letter-spacing: 3px;">SUB<span style="color: #32ff32;">NIME</span></h2>
+            <div class="lux-right-info"><span class="role-badge"><i class="fa-solid fa-ghost" style="margin-right: 5px;"></i> Station</span></div>
+        </div>
+        <div class="search"><input type="text" placeholder="Search your favorite anime..." id="anime-search-input" /></div>
+        <section>
+            <div class="lux-section-title">QUICK EXPLORE</div>
+            <div class="chips">
+                <div class="chip" onclick="filterAnime('anime')">Anime</div>
+                <div class="chip" onclick="filterAnime('hentai')">Hentai</div>
+                <div class="chip" onclick="filterAnime('isekai')">Isekai</div>
+                <div class="chip" onclick="filterAnime('donghua')">Donghua</div>
+            </div>
+        </section>
+        <section>
+            <div class="lux-section-title">TRENDING NOW</div>
+            <div class="anime-grid" id="anime-grid"></div>
+        </section>
+    </div>
+    <nav class="bottom-nav">
+        <a href="javascript:void(0)" class="nav-item-bottom" onclick="closeAnimeStation()"><i class="fa-solid fa-house"></i><span>Home</span></a>
+        <a href="javascript:void(0)" class="nav-item-bottom active"><i class="fa-solid fa-film"></i><span>Anime</span></a>
+    </nav>
+</div>
+
+<!-- Media Selector Modal -->
+<div id="media-selector" class="media-selector-modal" style="display: none;">
+    <div class="modal-pill"></div>
+    <h4>📎 Lampirkan File</h4>
+    <div class="media-selector-buttons">
+        <button onclick="openCamera()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> Kamera</button>
+        <button onclick="openGallery()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="2.18"/><circle cx="8.5" cy="8.5" r="2.5"/><path d="M21 15l-5-4-3 3-4-4-5 5"/></svg> Galeri</button>
+        <button onclick="openVideoGallery()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 8 16 12 10 16 10 8"/></svg> Video</button>
+        <button onclick="openDocument()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg> Dokumen</button>
+    </div>
+    <div id="image-preview-area" class="image-caption-area" style="display: none;">
+        <div id="selected-image-preview"></div>
+        <textarea id="image-caption" placeholder="Tambahkan pertanyaan atau deskripsi untuk file ini..."></textarea>
+        <button class="send-image-btn" onclick="sendMediaWithCaption()">✈️ Kirim & Analisis</button>
+    </div>
+</div>
+
+<!-- Mode Bottom Sheet -->
+<div id="mode-sheet" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.4);backdrop-filter:blur(4px);align-items:flex-end;justify-content:center;">
+    <div style="background:#ffffff;border-radius:24px 24px 0 0;padding:24px 20px 32px;width:100%;max-width:480px;animation:slideUp 0.3s cubic-bezier(0.4,0,0.2,1);">
+        <div style="width:40px;height:4px;background:#e5e5e5;border-radius:2px;margin:0 auto 20px;"></div>
+        <div style="font-family:'Inter',sans-serif;font-weight:600;font-size:18px;letter-spacing:-0.3px;margin-bottom:4px;color:#1a1a1a;">Pilih Mode</div>
+        <div style="font-size:13px;color:#9ca3af;margin-bottom:20px;">Setiap mode punya keahlian berbeda</div>
+        <div onclick="selectMode('normal')" id="mode-normal" class="mode-option selected">
+            <div class="mode-icon normal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></div>
+            <div class="mode-info"><div class="mode-name">Normal <span class="mode-badge free">GRATIS</span></div><div class="mode-desc">AI serba bisa</div></div>
+            <div class="mode-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div onclick="selectMode('faster')" id="mode-faster" class="mode-option">
+            <div class="mode-icon fast"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+            <div class="mode-info"><div class="mode-name">Fast <span class="mode-badge free">GRATIS</span></div><div class="mode-desc">Respons kilat</div></div>
+            <div class="mode-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div onclick="selectMode('code')" id="mode-code" class="mode-option">
+            <div class="mode-icon code"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+            <div class="mode-info"><div class="mode-name">Code <span class="mode-badge premium">PREMIUM</span></div><div class="mode-desc">Expert coding</div></div>
+            <div class="mode-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+        <div onclick="selectMode('math')" id="mode-math" class="mode-option">
+            <div class="mode-icon math"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg></div>
+            <div class="mode-info"><div class="mode-name">Math <span class="mode-badge premium">PREMIUM</span></div><div class="mode-desc">Matematika genius</div></div>
+            <div class="mode-check"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2d6a4f" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+        </div>
+    </div>
+</div>
+
+<!-- Premium Modal -->
+<div id="premium-modal">
+    <div class="modal-sheet">
+        <div class="modal-pill"></div>
+        <div class="modal-title">✦ HIROKO PREMIUM</div>
+        <div class="modal-sub">Masukkan kode aktivasi untuk unlock semua fitur premium.</div>
+        <div class="modal-features">
+            <div class="modal-feature"><div class="feat-icon">💻</div><div><div class="feat-text">Mode Code & Math</div><div class="feat-sub">AI expert coding dan matematika</div></div></div>
+            <div class="modal-feature"><div class="feat-icon">♾️</div><div><div class="feat-text">Chat Unlimited</div><div class="feat-sub">Gak ada batas pesan harian</div></div></div>
+            <div class="modal-feature"><div class="feat-icon">💾</div><div><div class="feat-text">Riwayat Lebih Banyak</div><div class="feat-sub">Simpan hingga 100 sesi chat</div></div></div>
+        </div>
+        <input type="text" class="modal-input" id="premium-code-input" placeholder="Kode aktivasi..." autocomplete="off" />
+        <div class="modal-error" id="modal-error"></div>
+        <button class="modal-activate-btn" onclick="activatePremium()">AKTIFKAN</button>
+        <button class="modal-cancel" onclick="closePremiumModal()">Nanti aja</button>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div id="settings-modal">
+    <div class="settings-container">
+        <div class="settings-header"><h3>⚙️ Pengaturan Akun</h3><button class="close-settings" onclick="closeSettings()">✕</button></div>
+        <div class="settings-body">
+            <div class="profile-section">
+                <div class="profile-avatar" onclick="changeProfilePicture()">
+                    <img id="profile-avatar-img" src="https://ui-avatars.com/api/?background=00A8FF&color=fff&bold=true&size=100" alt="Avatar">
+                    <div class="avatar-overlay"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+                </div>
+                <div style="font-size: 12px; color: var(--muted);">Klik untuk ganti foto profil</div>
+            </div>
+            <div class="settings-group"><label class="settings-label">Nama Lengkap</label><input type="text" id="settings-name" class="settings-input" placeholder="Nama lengkap"></div>
+            <div class="settings-group"><label class="settings-label">Username</label><input type="text" id="settings-username" class="settings-input" placeholder="Username" readonly style="background: rgba(0,0,0,0.2);"></div>
+            <div class="settings-group"><label class="settings-label">Email</label><input type="email" id="settings-email" class="settings-input" placeholder="Email"></div>
+            <div class="settings-group"><label class="settings-label">Password Baru</label><input type="password" id="settings-password" class="settings-input" placeholder="Kosongkan jika tidak diubah"></div>
+            <button class="settings-btn" onclick="saveSettings()">💾 Simpan Perubahan</button>
+            <div class="setting-divider"></div>
+            <div class="settings-group">
+                <button class="settings-btn" onclick="showThemeSelector()">🎨 Ganti Tema</button>
+                <button class="settings-btn" onclick="exportData()">📤 Ekspor Data Chat</button>
+                <button class="settings-btn settings-danger" onclick="deleteAccount()">🗑️ Hapus Akun</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Broadcast Modal -->
+<div id="broadcast-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 3000; align-items: center; justify-content: center;">
+    <div style="background: #0a1020; border-radius: 20px; padding: 20px; width: 90%; max-width: 400px;">
+        <h3 style="color: #00A8FF; margin-bottom: 15px;">📢 Broadcast ke Semua User</h3>
+        <textarea id="broadcast-message" rows="4" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(0,168,255,0.15); border-radius: 10px; padding: 10px; color: white; margin-bottom: 10px;" placeholder="Pesan broadcast..."></textarea>
+        <input type="text" id="broadcast-image" style="width: 100%; background: rgba(0,0,0,0.4); border: 1px solid rgba(0,168,255,0.15); border-radius: 10px; padding: 10px; color: white; margin-bottom: 10px;" placeholder="Link gambar (opsional)">
+        <button onclick="sendBroadcast()" style="background: #00A8FF; border: none; padding: 10px; border-radius: 10px; color: white; width: 100%; margin-bottom: 10px;">📤 Kirim Broadcast</button>
+        <button onclick="closeBroadcastModal()" style="background: none; border: 1px solid rgba(0,168,255,0.15); padding: 10px; border-radius: 10px; color: #888; width: 100%;">Tutup</button>
+    </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Preview Modal -->
+<div id="preview-modal">
+    <div class="preview-topbar"><div class="preview-title">CODE PREVIEW</div><button class="preview-close" onclick="closePreview()">✕ Tutup</button></div>
+    <iframe id="preview-frame"></iframe>
+</div>
+
+<!-- Image Modal -->
+<div id="image-modal" class="image-modal" onclick="closeImageModal()">
+    <img id="modal-image" src="" alt="Preview">
+</div>
+
+<!-- File input untuk profil -->
+<input type="file" id="profile-pic-input" accept="image/*" style="display: none;">
+
+<script src="script.js"></script>
+</body>
+</html>
